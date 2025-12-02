@@ -1,0 +1,95 @@
+There are many ways to apply our framework, and we conclude by highlighting a few below.
+These examples include capturing computational diversity, informing data type designs, and potentially unifying analysis of communication and computation.
+
+\subsection{Generalization across Data Types, Bit Widths, Sparsity, and Noise}
+
+Mutual information obviates the need to distinguish between flops, integer-ops, or other data types.
+A unit based on quantities of information is invariant to how the binary strings are encoded or named.
+They are all just bits.
+
+More importantly, compute channel-capacity accounts for the bit widths of data types.
+By contrast, simply counting flops means the number of FP64 operations would equal the number of 8-bit equivalents when swapping one type for the other, requiring additional qualification (``FP64 flops'' versus ``8-bit flops''), as illustrated in \cref{fig:simple_perf_bars_compares}.
+Our approach is more in line with the U.S. government's export control approach with \TPP.
+
+In our metric, the maximum mutual information of any compute operation is bounded by the smaller of its total input entropy and its total output entropy.
+Concretely, if an operation takes inputs of bit-widths ${w_{\text{in},i}}$ and produces outputs of bit-widths ${w_{\text{out},j}}$, then
+%
+\begin{equation}
+    I_{\text{max}} \approx \min \left(\sum_i w_{\text{in},i}  , \; \sum_j w_{\text{out},j}\right).
+\end{equation}
+
+\begin{figure}
+    \centering
+    \input{plot_simple_perf_bars_compare.tex}
+    \caption{
+       The reported computing throughput (normalized to FP64) for the following channels: FP64, FP8, FP64 with 50\% structured sparsity, and FP64 with a bit error ratio of 5\%.
+       % (random bit flips in the output)
+    }
+    \label{fig:simple_perf_bars_compares}
+\end{figure}
+
+As a rough approximation for uniform input distributions, this reduces to \TPP's input bit width accounting scheme.
+When multiplied by the operation rate, channel capacity (in bits per operation) thus provides a first-principles computing performance metric in line with a current government standard.
+This approximation of mutual information mirrors practices in communication performance reporting, where bit error rate is often used as a proxy due to the challenges of calculating mutual information directly.
+
+In communication systems, such approximations are justified due to noise and the interpretation of the channel as an identity operator.
+Digital computing, while often lossless and carried out by many operations, can be approximated similarly.
+That is, even when mutual information is difficult to compute explicitly, practical approximations can still preserve its core theoretical motivations and enable practical performance assessment.
+
+
+\subsubsection{Sparsity}
+
+Sparsity is a common feature of modern computing systems that entropy provides a principled way to capture.
+
+In traditional flop-based accounting, sparse operations are typically only counted for non-zero inputs.
+For instance, the \HPCG benchmark reports only operations on non-zeros of the input matrix, which better reflects actual work performed~\cite{dongarra_new_2016}.
+By contrast, some hardware vendors support tensor operations that skip computations on structured sparse inputs yet still count these operations for performance evaluation~\cite{robert_crovella_dense_2024}.
+The \TPP of modern U.S. export control sidesteps this discrepancy by explicitly considering only dense pipelines.
+As a result, the \TPP metric effectively excludes hardware optimized for sparsity (including many neuromorphic systems).
+
+Recent work in the neuromorphic community follows a similar approach with effective synaptic operations A similar approach is
+
+With our information-theoretic perspective, sparsity can be interpreted in terms of entropy.
+A known zero entry (in structured or connection sparsity) carries zero entropy and requires no processing in an ideal case.
+This makes intuitive sense: if the outcome is certain, there is no information gain and thus no credit for performing the computation.
+In contrast, an incidental zero value among the entire distribution carries information based on its log probability.
+This captures the notion of activation sparsity in neural computing
+
+
+\subsubsection{Noise}
+When noise affects a computation, the mutual information between inputs and outputs decreases (\cref{eq:mutual_info}).
+This loss is quantified in our framework.
+For instance, \cref{fig:simple_perf_bars_compares} shows how random bit flips reduce the channel's structural fidelity, decreasing computational throughput.
+
+
+\subsection{Redundant Encodings}\label{sec:redundant_encodings}
+
+Recent efforts to eliminate redundant \NaN encodings reflect an implicit priority: every bit pattern should carry unique information.
+Unlike instruction-centric metrics such as Ryabko's and Fionov's~\cite{ryabko_estimating_2012}, our framework's basis in input/output entropies directly captures this effect.
+As seen in \cref{sec:encoding_proposal}, redundancy reduces $\eta$ by allowing multiple encodings of the same value.
+
+% \footnote{Using $H=H_{\text{NaN}}+H_{\text{values}} = $}
+Our entropy-efficiency analysis helps explain why most modern formats drop redundant \NaNs: they directly boost $\eta$.
+The IEEE P3109 working group (Arithmetic Formats for Machine Learning) interim report mandates ``value sets shall include exactly one \NaN,'' and the Open Compute Project's (OCP) low-precision specifications mostly adopt the same restriction~\cite{ieee_sa_p3109_working_group_interim_2025,rouhani_microscaling_2023}.
+The lone OCP exception, FP8\_E5M2 (5-bit exponent field and 2-bit mantissa field), retains redundancy but still achieves \(\eta=99.24\%\).
+More strikingly, removing redundant NaNs in a 6-bit E2M3 increases $\eta$ from $86.12\%$ to $100\%$.
+
+Meanwhile, a hypothetical FP8\_E4M3 with full IEEE-754 \NaN redundancy would only reach \(\eta=97.40\%\), just below FP16's \(97.85\%\).
+Given the focus on improving FP8 encoding efficiency and the similarity in $\eta$ between FP16 and FP8\_E4M3 with redundant \NaNs, our entropy analysis suggests it may also be worth revisiting FP16's redundant \NaN encodings.
+
+
+
+\subsection{Communication and Computation}
+Under our framework, communication is simply computation that performs an identity transformation---transferring data without altering its structure.
+% Under this framework, communication emerges as a special case of computation:
+% %(only performing the identity operator).
+% \proposedrev{the operation is the identity, with a channel capacity of 0 bits.}
+This view unifies computation and communication under a single performance paradigm.
+Both are evaluated by the same metric: mutual information throughput (\unit{\bit\per\second}).
+For example, our framework creates a dimensionally consistent roofline model~\cite{williams_roofline_2009}, transforming the horizontal axis from arithmetic intensity in flops per byte to a unitless bits of computation per bits of communication, and the vertical axis from flops per second to bits per second.
+
+Moreover, mutual information measures bits of \emph{information}, not raw, physical bits.
+Efficient compression or encoding increases information throughput at fixed bit-widths and clock rates, so two kernels with identical data widths can still differ in real performance.
+We call this factor \emph{information efficiency}, defined as the operational mutual information divided by compute-channel capacity.
+
+Finally, by modeling memory hierarchies (e.g. L1, L2, RAM, interconnects, etc.) as stages in a composite channel, our approach offers a unified, information-theoretic performance analysis across scale capturing in-memory and in-network computing.

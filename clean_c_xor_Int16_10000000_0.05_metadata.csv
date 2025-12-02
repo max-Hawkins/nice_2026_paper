@@ -1,0 +1,7 @@
+parameter,value
+min_value,-128.0
+max_value,127.0
+num_bins,512.0
+bin_width,0.5
+total_samples,1.0e7
+normalized,1.0

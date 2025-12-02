@@ -1,0 +1,36 @@
+
+\definecolor{cleancolor}{RGB}{51,122,183}
+\definecolor{noisycolor}{RGB}{217,83,79}
+\definecolor{inputcolor}{RGB}{92,184,92}
+
+\begin{tikzpicture}
+% First subplot - Clean data
+\begin{axis}[
+    % name=plot1,
+    width=\linewidth,
+    height=\linewidth*0.65,
+    xlabel={Value},
+    ylabel={Probability},
+    % title={Clean Data},
+    xmin=-280,
+    xmax=280,
+    grid=major,
+    % yticklabel style={/pgf/number format/sci},
+    bar width=0.8,
+    ybar,
+    % ytick pos=left,
+    legend pos=north east,
+    legend style={font=\normalsize},
+    % at={(0,0)},
+]
+
+\addplot[ draw=noisycolor] 
+    table[x=bin_center, y=frequency, col sep=comma] {clean_c_xor_Int16_10000000_0.05.csv};
+\addplot[ draw=cleancolor] 
+    table[x=bin_center, y=frequency, col sep=comma] {clean_c_+_Int16_10000000_0.05.csv};
+
+\legend{XOR, Add}
+
+
+\end{axis}
+\end{tikzpicture}

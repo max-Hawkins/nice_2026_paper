@@ -1,0 +1,115 @@
+
+We suggest viewing computation as a generalization of a communication channel.
+Rather than simply copying data, a computer encodes information into data types, performs complex operations (beyond the identity), then decodes the outputs.
+In his 1948 paper, Shannon abstracted communication away from message semantics~\cite{shannon_mathematical_1948}.
+He argued that ``semantic aspects of communication are irrelevant to the engineering problem. The significant aspect is that the actual message is one selected from a set of possible messages.''
+We extend this idea to computation.
+
+A communication channel that always emits the same symbol regardless of its input does not transmit any information;
+%is useless, as it transmits no information; 
+likewise, any computation that maps every input to a fixed bit pattern is a ``no-op'' and is typically optimized away.
+In contrast, transforming many possible inputs into many distinct outputs (such as arithmetic on encoded real numbers) is closer to our intuition about what represents meaningful computational work.
+
+By measuring the amount of information between inputs and outputs, Shannon's \emph{mutual information} can be used to quantify computational work (\cref{sec:compute_channel_capacity_proposal}).
+%, $I(X;Y)$ as seen in \cref{eq:mutual_info}, quantifies computational work by measuring the amount of information shared between inputs and outputs.
+It naturally captures bit widths, sparsity, noise, and potentially other hardware paradigms, as \cref{sec:benefits} suggests.
+In taking the maximum over all input distributions, mutual information becomes an application-agnostic, hardware-level performance limit which we call the \emph{compute-channel capacity}. % (\cref{eq:channel_capacity}).
+
+We limit this section's scope to deterministic, digital computing for simplicity, with extensions left as future work.
+
+
+\subsection{Encoding}\label{sec:encoding_proposal}
+First, information is encoded into binary data through data types.
+These define the representable input space, and Shannon entropy can be used to quantify the information captured by these data types.
+In a discrete setting, Shannon entropy measures the expected information of a system's possible states by following \cref{eq:shannon_entropy} where $H(X)$ is the Shannon entropy of random variable $X$, $x$ is a potential value of $X$, and $p(x)$ is the probability of occurrence for $x$.
+A few examples of distributions and their Shannon entropies are visualized in \cref{fig:shannon_entropy}.
+
+As digital logic operates on binary values, we measure entropy using a base-2 logarithm, resulting in entropy units of `bits'.
+This choice brings our computing performance metric \emph{back to bits}, just like communication.
+% a fundamental unit of computing.
+
+\begin{equation}\label{eq:shannon_entropy}
+    H(X) = - \sum_{x \in X} p(x) \text{log}_2p(x)
+\end{equation}
+
+
+Thus, the maximization of the input variables' entropies can be approximated by the bit width of the operands (attained by a uniform distribution).
+For operations with multiple input operands, a further approximation is to assume their independence.
+The entropy of two independent variables is the sum of their individual entropies, so we can simply add the bit widths of all input operands.
+
+For example, multiplying two uniformly distributed 8-bit integers\footnote{$p(x) = 1 / 2^8$ (a constant) and $|X|=2^8$.} gives a maximum input entropy of 16 bits.
+This ideal approximates the U.S. Department of Commerce's current TPP metric~\cite{us_department_of_commerce_implementation_2023,us_department_of_commerce_framework_2025}.
+However, our framework provides a first principles reasoning for this rather than ad hoc alterations.
+
+
+\begin{figure}
+    \input{plot_shannon_entropy}
+    \caption{
+        A comparison of distributions and their entropies.
+    }
+    \label{fig:shannon_entropy}
+\end{figure}
+
+Notably, these definitions capture the redundancy that some formats carry.
+For instance, many formats use multiple bit patterns for \NaN representations, which reduces the effective entropy compared to the ideal (see \cref{sec:redundant_encodings}).
+We can therefore define a data type's \emph{encoding efficiency} (or normalized entropy) as $\eta = \frac{H}{H_{\max}}$ where $H$ is the ideal Shannon entropy of all \emph{representable values} and $H_{\max}$ is the ideal entropy of all \emph{valid bit strings}.
+
+
+
+\subsection{Operations}\label{sec:operations_proposal}
+
+The encoded inputs are then transformed by a computation, such as addition, multiplication, or other logic.
+This step may introduce information loss due to roundoff, overflow, underflow, \NaN propagation, or how the mapping of input to output values behaves as shown in \cref{fig:hist_xor_add_int16} for integer XOR and addition.
+In some settings, noise further reduces mutual information.
+All of these effects appear as increases to the conditional entropy terms of mutual information, defined by \cref{eq:mutual_info} where $X$ and $Y$ represent input and output random variables, respectively.
+
+
+\begin{equation}\label{eq:mutual_info}
+    I(X;Y) = H(X) - H(X|Y) = H(Y) - H(Y|X) 
+    % &= H(X) + H(Y) - H(X,Y) 
+    % &= I(Y;X).
+\end{equation}
+
+
+
+
+
+
+
+\begin{figure}
+    \input{plot_histograms_example}
+    \caption{
+       The distributions of output variables for XOR (red) and addition (blue) of two uniformly-distributed, signed 8-bit integers stored as 16-bit integers based on 10 million samples.
+    }
+    \label{fig:hist_xor_add_int16}
+\end{figure}
+
+\subsection{Decoding}\label{sec:decoding_proposal}
+
+After transformation, the resulting outputs must be decoded, further constraining information flow.
+Just as a communication channel's capacity is limited by its narrowest link, a computation's throughput is constrained by the entropy of its output representation.
+Mutual information inherently captures this bottleneck: at best, it equals $\min(H(X),H(Y))$.
+
+
+
+For example, adding two signed, 8-bit integers and storing the result in the same format results in a mutual information of less than 8 bits as expected. %(what would be expected from a first-order approximation).
+The value range of the sums exceeds the representable output range resulting in higher probabilities of the min and max output values.
+Another example is a basic comparison, whose output is one of only two possible states, thus capping the mutual information to \SI{1}{\bit}.
+
+
+\subsection{Compute-Channel Capacity}\label{sec:compute_channel_capacity_proposal}
+
+Mutual information can assess performance for a specific input distribution or workload, but for hardware evaluation, there is a need for an application-agnostic upper limit.
+For this purpose, we propose \emph{compute-channel capacity} as an information-theoretic computing performance unit.
+As seen in \cref{eq:channel_capacity}, this unit quantifies the upper limit of information processed by a given hardware pipeline by maximizing over all input distributions.
+%
+\begin{equation}\label{eq:channel_capacity}
+   C = \max_{p(x)}I(X;Y)
+\end{equation}
+%
+Channel capacity (bits per channel use) converts to throughput (\unit{\bit\per\second}) by multiplying by channel use rate (e.g., clock frequency), analogous to deriving \unit{\flop\per\second}. For parallel systems, independent channel capacities sum due to additivity of mutual information.
+
+This perspective offers a unifying framework to evaluate the performance of any information-processing system based on its fundamental ability to encode, manipulate, and retain information.
+
+
+

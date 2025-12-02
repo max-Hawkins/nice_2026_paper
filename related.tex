@@ -1,0 +1,11 @@
+The proposal most similar to ours is Ryabko's and Fionov's work on an instruction-based information theory performance metric~\cite{ryabko_estimating_2012,10.1134/S0032946018020072}.
+It also adopts Shannon's channel capacity metric~\cite{shannon_mathematical_1948}, but there is a critical distinction: it focuses on \emph{instruction-set} complexity whereas ours focuses on input and output \emph{data}.
+Being instruction-centric overlooks the role of information encoding, manipulation, and retention and thus does not directly solve the challenges presented by diverse data types and hardware.
+In contrast, our approach returns to Shannon's original formulation of channel capacity, grounding computing performance in the mutual information between a operation's \emph{inputs and outputs}~\cite{shannon_mathematical_1948}.
+
+Beyond instruction-centric views, Landauer's principle and thermodynamic analyses link computation to information loss~\cite{landauer_irreversibility_1961,bennett_thermodynamics_1982,wolpert_stochastic_2019}, while other work relates computational work to output entropy~\cite{cheng_entropy_1990}.
+In machine learning, mutual information underpins the information bottleneck~\cite{tishby_deep_2015} and multilayer network optimization~\cite{linsker_self-organization_1988}.
+Mackay explores similar ideas without quantifying performance~\cite{mackay_information_2003}, while Tononi and Sporns's ``effective information'' uses mutual information to quantify the strength of causal interactions between two systems~\cite{tononi_measuring_2003}.
+Kolmogorov complexity offers another metric, but one that is much harder to apply~\cite{kolmogorov_tables_1963,grunwald_shannon_2004}.
+%Kolmogorov complexity offers an alternative performance perspective but lacks suitability as a metric~\cite{kolmogorov_tables_1963,grunwald_shannon_2004}.
+Quantum extensions (e.g., Holevo's work ~\cite{holevo_bounds_1973,holevo_capacity_1998,holevo_quantum_2012}) and photonic channels~\cite{lloyd_capacity_1997, amaolo_maximum_2024} further demonstrate information theory's applicability to emerging paradigms.

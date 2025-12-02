@@ -1,0 +1,4 @@
+Metric,FP64,FP8,FP64_sparse,FP64_lossy
+flops_norm,1,1,1,1
+tpp_2023_norm,1,0.125,0.0,1
+ours_norm,1,0.125,0.5,0.736173909

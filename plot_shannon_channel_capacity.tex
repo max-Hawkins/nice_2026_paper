@@ -1,0 +1,29 @@
+
+\begin{tikzpicture}[
+  node distance=1cm and 1.5cm,
+  every node/.style={draw, minimum width=1.3cm, minimum height=1cm, align=center},
+  >=Stealth,
+  snake/.style={->, decorate, decoration={snake, amplitude=0.8mm, segment length=4.5mm}}
+]
+
+% Nodes
+\node (source)[circle] {INFORMATION\\SOURCE};
+\node[right=of source, right=1cm of source] (transmitter) {Encoding};
+\node[right=of transmitter, right=1.8cm of transmitter] (box1) {Operation}; % small square for signal
+\node[below=of box1, circle, below=0.4cm of box1] (noise) {NOISE\\SOURCE};
+\node[right=of box1, right=1.8cm of box1] (receiver) {Decoding};
+\node[right=of receiver, circle, right=1cm of receiver] (destination) {INFORMATION\\DESTINATION};
+
+% Arrows
+\draw[->] (source) -- (transmitter);
+\draw[->] (transmitter) -- node[above, draw=none] {INPUT\\DATA} (box1);
+\draw[->] (box1) -- node[above, draw=none] {OUTPUT\\DATA} (receiver);
+\draw[->] (receiver) -- (destination);
+
+% Squiggly noise arrows
+\draw[snake] (noise) -- (box1);
+\draw[->, decorate, decoration={snake, amplitude=0.8mm, segment length=4.4mm}] (noise) -- ([xshift=16mm,yshift=4mm]transmitter.south);
+\draw[->, decorate, decoration={snake, amplitude=0.8mm, segment length=4.4mm}] (noise) -- ([xshift=-16mm,yshift=4mm]receiver.south);
+
+\end{tikzpicture}
+

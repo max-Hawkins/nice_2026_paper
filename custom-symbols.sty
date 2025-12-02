@@ -1,0 +1,41 @@
+%
+\usepackage{siunitx}
+\sisetup{detect-all}
+\sisetup{list-final-separator = {, and }}
+\sisetup{per-mode=symbol}
+
+\DeclareSIUnit{\flop}{flop}
+\DeclareSIUnit{\floprate}{\flop\per\second}
+
+% https://ctan.math.illinois.edu/macros/latex/contrib/acronym/acronym.pdf
+\usepackage{acronym}
+\usepackage{xspace}
+
+\acrodef{HPC}[HPC]{high-performance computing}
+\newcommand{\HPC}{\ac{HPC}\xspace}
+\acrodef{GPU}[GPU]{graphics processing unit}
+\newcommand{\GPU}{\ac{GPU}\xspace}
+\newcommand{\GPUs}{\acp{GPU}\xspace}
+\acrodef{US}[U.S.]{United States}
+\newcommand{\US}{\ac{US}\xspace}
+\acrodef{TPP}[TPP]{Total Processing Performance}
+\newcommand{\TPP}{\ac{TPP}\xspace}
+\acrodef{MAC}[MAC]{multiply-accumulate}
+\newcommand{\MAC}{\ac{MAC}\xspace}
+\newcommand{\MACs}{\acp{MAC}\xspace}
+\acrodef{AI}[AI]{artificial intelligence}
+\newcommand{\AI}{\ac{AI}\xspace}
+
+\acrodef{CTP}[CTP]{Compute Theoretical Performance}
+\newcommand{\CTP}{\ac{CTP}\xspace}
+\acrodef{WT}[WT]{Weighted TeraFLOP}
+\newcommand{\WT}{\ac{WT}\xspace}
+
+\acrodef{HPCG}[HPCG]{High-Performance Conjugate Gradient}
+\newcommand{\HPCG}{\ac{HPCG}\xspace}
+
+\acrodef{NaN}[NaN]{not-a-number}
+\newcommand{\NaN}{\ac{NaN}\xspace}
+\newcommand{\NaNs}{\acp{NaN}\xspace}
+
+% eof

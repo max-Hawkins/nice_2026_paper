@@ -1,0 +1,42 @@
+The past decades have seen a extensive innovation in computing systems, but the traditional performance metrics have largely remained static.
+This mismatch between the diversity of computing systems and the static nature of performance metrics has made it difficult to compare and evaluate the performance of different systems.
+For example, consider two different conventional (lossless, digital) computers that report the same floating-point operations per second (\unit{\floprate}).
+To what degree does this signify equal performance?
+Or across conventional and neuromorphic systems, how does a synaptic operation compare to a floating-point operations?
+Given the current variety of computing data types, operations, and hardware, these answers are unclear.
+
+For instance, suppose the first conventional computer reports its performance for 64-bit IEEE-754 floating point operations (FP64) while the other uses 8-bit Open Compute Project data types~\cite{rouhani_microscaling_2023}.
+Does it matter that an operation on 64-bit data types requires many more transistors and thus chip area and energy consumption compared to an equivalent operation with 8-bit data types?
+Even comparing across similar bit widths, does it matter if the formats differ in their encoding schemes, value ranges, precision, or representable values?
+Which operations are considered valuable?
+Only multiplies and adds?
+What if the operations are lossy or noisy?
+How should these differences affect how we measure and compare the performance of these two platforms?
+
+The essential problem, in our view, is the choice of unit of measure: the \emph{flop}~\cite{kuck_computer_1974}.
+Counting flops as part of reporting performance is like using ``floating-point elements'' as a basis for communication throughput: neither is an unambiguous unit in today's landscape. %both conflate format with function.
+By contrast, over the past 40 years, the \HPC community could mostly assume that a flop referred to a specific number representation and choice of elementary operations (namely, adds and multiplies in IEEE-754 FP64).
+A flop count was then a reasonable way to quantify the intrinsic computational work of most core algorithms in scientific computing.
+But now, this assumption is upended by the ongoing proliferation of new formats and hardware paradigms.
+The classical notion of a flop no longer supports fair performance comparisons---qualifying flops with types or sparsity is at best cumbersome, and at worst, compounding the problem of performance comparison.
+
+In fact, the U.S. government's computing export controls have codified this inadequacy for more than twenty years, applying changing corrective factors to flops:
+from \CTP in 1991, which applied a non-linear scaling based on data type bit width ~\cite{ames_composite_1991},
+to the 2006 \WT metric emphasizing 64-bit arithmetic~\cite{us_department_of_commerce_practitioners_2006},
+to the current metric, \TPP, which explicitly ignores sparsity and re-established a bit width scaling~\cite{us_department_of_commerce_implementation_2022,us_department_of_commerce_implementation_2023, us_department_of_commerce_framework_2025}
+% , at first in 2022 based on the maximum of either the inputs or outputs ~\cite{us_department_of_commerce_implementation_2022} before quick revision to considering only the input data type bit widths~\cite{us_department_of_commerce_implementation_2023, us_department_of_commerce_framework_2025}.
+The exclusion of sparse hardware pipelines effectively prevents inclusion of many neuromorphic systems, which widens the gap between contention and neuromorphic comparisons and will likely necessitate further metric changes with wider neuromorphic adoption.
+% \proposedrev{That the metric keeps changing shows how hard it is to quantify work, absent a more principled way to do so.}
+These changing ad hoc metrics reflect the difficulty in evaluating computing performance without a principled foundation.
+%These changing corrective factors demonstrate both the inadequacy of flops and the absence of a principled foundation for measuring computing performance.
+
+To address this, we propose a framework grounded in Shannon's information theory~\cite{shannon_mathematical_1948}.
+In that framework, a \emph{communication channel} carries inputs to outputs, transmitting information limited by its channel capacity.
+In our extension, we model \emph{computation} as a \emph{transformation channel} that encodes, manipulates, and retains information (\cref{fig:shannon_channel_capacity}).
+The \emph{mutual information} between inputs and outputs defines the channel capacity of a computation.
+This quantity, measured in bits of information per channel use, facilitates comparison across bit widths, data types, operations, and potentially hardware paradigms, making it a semantically-neutral and implementation-agnostic unit of computational work.
+Beyond making performance reporting more uniform,
+%fair performance reporting,
+this framework can inform data type design and observed system utilization, while offering a basis to connect communication and computation analysis.
+
+Our application of channel capacity thus offers a principled and forward-compatible foundation for measuring computational work---designed to capture the computing diversity of today and accommodate the architectures of tomorrow.
